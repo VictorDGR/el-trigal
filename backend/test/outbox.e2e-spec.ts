@@ -7,7 +7,7 @@ import { ADMIN_PASSWORD, Contexto, crearAppDePrueba, PIN_CAJERO } from './app-de
 /** SPEC-013: outbox a Make.com, eventos y panel de automatización. */
 
 const llamadas: { url: string; secreto: string; clave: string; cuerpo: unknown }[] = [];
-let respuesta: ResultadoEnvio = { ok: true, status: 200, error: null };
+let respuesta: ResultadoEnvio = { ok: true, status: 200, error: null, cuerpo: 'ok' };
 const make = {
   enviar: async (url: string, secreto: string, clave: string, cuerpo: unknown) => {
     llamadas.push({ url, secreto, clave, cuerpo });
@@ -22,7 +22,7 @@ let cajero: string;
 
 beforeEach(async () => {
   llamadas.length = 0;
-  respuesta = { ok: true, status: 200, error: null };
+  respuesta = { ok: true, status: 200, error: null, cuerpo: 'ok' };
   process.env.MAKE_WEBHOOK_URL = 'https://hook.make.test/abc';
   process.env.MAKE_WEBHOOK_SECRET = 'secreto-make';
   process.env.TAREAS_SECRET = 'secreto-tareas';
@@ -172,6 +172,20 @@ describe('Envío con reintentos (tarea)', () => {
     expect(llamadas).toHaveLength(7);
   });
 
+  it('SPEC-013 §4.1: un 200 "Accepted" (o vacío) no cuenta como enviado y se reintenta; "ok" sí', async () => {
+    respuesta = { ok: true, status: 200, error: null, cuerpo: 'Accepted' };
+    await cerrarTurno(10800);
+    expect((await tarea().expect(200)).body).toMatchObject({ enviados: 0, reintentar: 1 });
+    expect(envios()[0]).toMatchObject({ estado: 'PENDIENTE', intentos: 1, codigoRespuesta: 200, ultimoError: 'Make respondió 200 "Accepted" sin confirmar: el escenario no lo procesó' });
+    ctx.reloj.avanzarMinutos(1);
+    respuesta = { ok: true, status: 200, error: null, cuerpo: '' };
+    expect((await tarea().expect(200)).body).toMatchObject({ enviados: 0, reintentar: 1 });
+    ctx.reloj.avanzarMinutos(5);
+    respuesta = { ok: true, status: 200, error: null, cuerpo: ' ok\n' };
+    expect((await tarea().expect(200)).body).toMatchObject({ enviados: 1 });
+    expect(envios()[0]).toMatchObject({ estado: 'ENVIADO', intentos: 3, ultimoError: null });
+  });
+
   it('dos ejecuciones a la vez no envían el mismo evento dos veces (M8)', async () => {
     await cerrarTurno(10800);
     await Promise.all([tarea().expect(200), tarea().expect(200)]);
@@ -190,7 +204,7 @@ describe('Panel de automatización', () => {
     const lista = await como(admin).get('/api/admin/envios').expect(200);
     expect(lista.body).toMatchObject({ configurado: true, fallidos: 1, enviadosEsteMes: 0 });
     const id = lista.body.envios[0].id as number;
-    respuesta = { ok: true, status: 200, error: null };
+    respuesta = { ok: true, status: 200, error: null, cuerpo: 'ok' };
     expect((await como(admin).post(`/api/admin/envios/${id}/reintentar`).expect(200)).body.estado).toBe('PENDIENTE');
     await tarea().expect(200);
     expect(envios()[0]!.estado).toBe('ENVIADO');

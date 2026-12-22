@@ -84,7 +84,15 @@ export class OutboxService {
     const res = await this.make.enviar(cfg.url, cfg.secreto, e.claveIdempotencia, e.payload, directa ? 150_000 : undefined);
     const ahora = this.reloj.ahora();
     const intentos = e.intentos + 1;
-    if (res.ok) {
+    // SPEC-013 §4.1: solo cuenta como ENVIADO si Make confirma que lo procesó. Un 200 "Accepted" significa
+    // que el escenario lo frenó (secreto, apagado o en cola) y se reintenta. En RESPUESTA_DIRECTA de un
+    // cierre, la confirmación es el análisis (cualquier cuerpo que no sea "Accepted").
+    const cuerpo = (res.cuerpo ?? '').trim();
+    const confirmado = res.ok && (directa ? cuerpo !== '' && cuerpo.toLowerCase() !== 'accepted' : cuerpo.toLowerCase() === 'ok');
+    if (res.ok && !confirmado) {
+      res.error = `Make respondió ${res.status} "${cuerpo.slice(0, 40) || '(vacío)'}" sin confirmar: el escenario no lo procesó`;
+    }
+    if (confirmado) {
       await this.prisma.envioExterno.update({ where: { id: e.id }, data: { estado: 'ENVIADO', intentos, enviadoEn: ahora, codigoRespuesta: res.status, ultimoError: null } });
       const analisisId = (e.payload as { analisisId?: unknown } | null)?.analisisId;
       if (directa && typeof analisisId === 'number' && analisisId > 0) {

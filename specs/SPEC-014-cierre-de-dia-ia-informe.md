@@ -209,3 +209,6 @@ Un documento de Google Docs con estas etiquetas, que Make reemplaza:
 - [ ] Pantallas con el design system (SPEC-008) y el proceso visual de CLAUDE.md. *(Espera la revisión visual del responsable.)*
 - [x] `npm test` pasa en los tres paquetes (shared 207, backend 254, frontend 57).
 
+
+## Pendiente (22/12/2026)
+- La IA sigue usando la conexión **"Victor's Gemini AI connection"** (la del otro proyecto del responsable, decisión C1). **Pendiente:** crear una conexión propia **"El Trigal - IA"** (clave de Gemini exclusiva para El Trigal, en https://aistudio.google.com/apikey) y seleccionarla en el módulo "IA: análisis del día (Gemini)" del escenario.

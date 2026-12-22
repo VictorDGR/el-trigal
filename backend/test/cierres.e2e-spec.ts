@@ -174,7 +174,8 @@ describe('Análisis de la IA (§5–§7)', () => {
   it('sin análisis válido → NO_RECIBIDO; reintentar sin reenviar el correo, máximo 3', async () => {
     await armarDia();
     await cerrarDia().expect(200);
-    respuesta = { ok: true, status: 200, error: null, cuerpo: 'Accepted' };
+    // Make respondió algo que no es un análisis válido (se procesó, pero la IA falló)
+    respuesta = { ok: true, status: 200, error: null, cuerpo: 'la IA no devolvió JSON' };
     await tarea('outbox').expect(200);
     expect((await como(admin).get(`/api/cierres/${HOY}`)).body.versiones[0].analisis.estado).toBe('NO_RECIBIDO');
     for (let k = 1; k <= 3; k++) {

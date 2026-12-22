@@ -63,6 +63,12 @@ Todos los eventos llevan: `tipo`, `idEvento` (UUID), `claveIdempotencia`, `gener
 - Un envío `FALLIDO` muestra una alerta en el panel del admin. No se avisa por correo, porque el correo depende justamente de Make.
 - Si `MAKE_WEBHOOK_URL` está vacío, los eventos se guardan igual como `PENDIENTE` y el panel muestra "Automatización sin configurar".
 
+### 4.1 Confirmación de Make (pedido del responsable, 22/12/2026)
+- Un envío queda **ENVIADO solo si Make confirma**: respuesta 2xx con el cuerpo **"ok"**. Cualquier otra respuesta, **incluido un 200 "Accepted"** (Make lo recibió pero el escenario lo frenó: secreto incorrecto, escenario apagado o en cola) o un cuerpo vacío, **cuenta como fallo y se reintenta** con las esperas de siempre, con el error "Make respondió 200 "Accepted" sin confirmar: el escenario no lo procesó".
+- Excepción: `CIERRE_DIA` / `RESUMEN_PARCIAL` en `RESPUESTA_DIRECTA` (local): la confirmación es el **análisis** (cualquier cuerpo 2xx que no sea "Accepted"); si no es un análisis válido queda `NO_RECIBIDO` (SPEC-014 §5).
+- En Make, un evento **repetido** (ya está en el data store) responde **"ok"**, para que un reintento no se marque como fallo.
+- Motivo: el 22/12/2026 cuatro eventos de producción se marcaron ENVIADO aunque el filtro del secreto los descartó. Prueba: `outbox.e2e-spec.ts` ("Accepted" o vacío → se reintenta; "ok" → ENVIADO).
+
 ## 5. Cierre del día: automático o manual (se activa con SPEC-014, M4)
 - **Automático:** la tarea `/api/tareas/cierre-automatico` (cada 15 minutos) revisa si ya pasó la **hora de cierre** (por defecto **20:00**, editable por el admin; se puede desactivar).
   - Si todos los turnos del día están cerrados → cierra el día (SPEC-014) y genera `CIERRE_DIA`.
