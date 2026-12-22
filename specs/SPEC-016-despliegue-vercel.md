@@ -114,3 +114,11 @@ Paso a paso con lo que hace él (cuentas de GitHub, Neon, Vercel y cron-job.org;
   1. `backend/vercel.json` sin bloque `functions` (NestJS sin configuración no lo admite) e instalación con `npm ci --include=dev` (con `NODE_ENV=production`, `npm ci` omitía `@nestjs/cli`).
   2. **PDF:** Vercel arranca Node con `--no-experimental-require-module` y `pdfkit` no puede cargar `fontkit` 3 (solo ESM) ([foro de Vercel](https://community.vercel.com/t/does-serverless-function-supports-require-esm-on-node-22/26471)). `exportar-pdf.ts` usa ahora la versión empaquetada de pdfmake (`build/pdfmake.js` + `vfs_fonts.js`): mismas fuentes Roboto, dentro del código (también resuelve incluir las fuentes en la función).
 - **Prueba previa:** `https://el-trigal.vercel.app` abre (HTTP 200, PWA con `sw.js` sin caché); `/api/salud` → `{"ok":true}` directo y por el reenvío; la API lee Supabase; `/api/tareas/*` sin secreto → 401 y con secreto → 200.
+
+## Make en producción (22/12/2026)
+- `el-trigal-api` tiene `MAKE_WEBHOOK_URL` (la misma del escenario "El Trigal - Eventos"), `MAKE_ANALISIS_MODO=CALLBACK`, `MAKE_CALLBACK_SECRET` y `MAKE_WEBHOOK_SECRET` (de producción).
+- **Convivencia PC + nube (temporal):** el filtro "Secreto X-Trigal-Secret" acepta el `MAKE_WEBHOOK_SECRET` de producción **O** el de `backend/.env` local. **Después del día del cambio se quita la condición del secreto local.**
+- **Los dos modos a la vez funcionan**, porque cada evento trae su `modoAnalisis`:
+  - Local (`RESPUESTA_DIRECTA`): Make responde con el análisis en la misma llamada (módulo 13).
+  - Nube (`CALLBACK`): Make responde "ok" enseguida (módulo 11), el módulo 13 falla en silencio porque ya se respondió (manejador *Resume*) y el módulo "Devolver el análisis" hace `POST` a `urlCallback` con `X-Trigal-Secret: <MAKE_CALLBACK_SECRET>`.
+  - Ese módulo solo envía si `urlCallback` empieza por `https://el-trigal.vercel.app/api/` (así el secreto nunca sale hacia otra dirección).
