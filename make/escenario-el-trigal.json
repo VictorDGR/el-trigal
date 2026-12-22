@@ -88,15 +88,57 @@
               "o": "text:equal",
               "b": "MAKE_WEBHOOK_SECRET (el de backend/.env)"
             }
+          ],
+          [
+            {
+              "a": "{{get(map(1.`__IMTHEADERS__`; \"value\"; \"name\"; \"x-trigal-secret\"); 1)}}",
+              "o": "text:equal",
+              "b": "MAKE_WEBHOOK_SECRET de producción (backend/.env.produccion) — temporal: convive con el local hasta el día del cambio"
+            }
           ]
         ]
+      }
+    },
+    {
+      "id": 23,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "follows": 3,
+      "label": "¿Nuevo o repetido?"
+    },
+    {
+      "id": 24,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "parent": {
+        "moduleId": 23,
+        "kind": "route",
+        "index": 1
+      },
+      "label": "Ya recibido: responder ok",
+      "filter": {
+        "name": "Evento repetido",
+        "conditions": [
+          [
+            {
+              "a": "{{3.exist}}",
+              "o": "boolean:equal",
+              "b": "true"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "mapper": {
+          "status": 200,
+          "body": "ok"
+        }
       }
     },
     {
       "id": 4,
       "module": "datastore:AddRecord",
       "version": 1,
-      "follows": 3,
       "label": "Guardar clave (anti-duplicados)",
       "filter": {
         "name": "Evento nuevo",
@@ -123,6 +165,11 @@
             "recibidoEn": "{{now}}"
           }
         }
+      },
+      "parent": {
+        "moduleId": 23,
+        "kind": "route",
+        "index": 0
       }
     },
     {
@@ -724,7 +771,7 @@
       },
       "label": "Devolver el análisis (CALLBACK, nube)",
       "filter": {
-        "name": "Modo CALLBACK con URL de retorno",
+        "name": "Modo CALLBACK con URL de producción",
         "conditions": [
           [
             {
@@ -734,7 +781,8 @@
             },
             {
               "a": "{{1.urlCallback}}",
-              "o": "exist"
+              "o": "text:startsWith",
+              "b": "https://el-trigal.vercel.app/api/"
             }
           ]
         ]
