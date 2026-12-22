@@ -45,6 +45,7 @@ Este proyecto sigue **SDD (Spec-Driven Development)**.
 - `react-router` 8.5.5 (frontend, aprobada en SPEC-002): solo como librería de rutas (modo declarativo), sin modo framework ni plugin de Vite.
 - `exceljs` 4.4.0 y `pdfmake` 0.3.16 (backend, Constitución §2, SPEC-007). `pdfmake` usa la fuente Roboto de su propio paquete (sin internet).
 - `@fontsource/cinzel` 5.3.1 (frontend, SPEC-008 Etapa C, pedida por el responsable): fuente con serifas del logo "EL TRIGAL" (licencia OFL), autoalojada para funcionar sin internet. Solo los pesos 600 y 700 del subconjunto latino.
+- `@vercel/functions` 4.0.7 (backend, aprobada en SPEC-016): `waitUntil` para enviar a Make sin hacer esperar la respuesta en Vercel. Se carga solo dentro de Vercel (import dinámico).
 - `idb` 8.0.4 (frontend, aprobada en SPEC-015): envoltorio mínimo de IndexedDB para la cola de la caja local-first. Solo se usa en `frontend/src/caja/local/almacen.ts`.
 - En Jest, `pdfmake` se reemplaza por `backend/test/pdfmake-falso.ts` (`moduleNameMapper`): su dependencia `fontkit` 3 es solo ESM y Jest no la carga en Node 22. La definición del PDF se prueba con `definicionPdf()`; el PDF real funciona en el servidor (`npm run produccion`).
 

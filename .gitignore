@@ -10,3 +10,5 @@ coverage/
 backend/respaldos/
 *.dump
 .vercel
+.env.*
+!.env.example

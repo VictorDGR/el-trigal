@@ -1,6 +1,6 @@
 {
   "_nota": "Escenario 'El Trigal - Eventos' de Make.com (SPEC-013 §9 y §9.1). Diseño en el formato de módulos del MCP de Make (scenario_create), no el blueprint nativo del editor. SIN secretos ni datos personales: el secreto, la URL del webhook, el correo del dueño y los ids de conexión/hoja van como marcadores; los valores reales están solo en Make y en backend/.env.",
-  "estado": "completo para SPEC-013 y SPEC-014. PRUEBA no tiene rama propia (recibe el 200 de la rama 0 y termina).",
+  "estado": "completo para SPEC-013, SPEC-014, SPEC-015 y preparado para SPEC-016 (CALLBACK).",
   "make": {
     "zona": "us2.make.com",
     "scenarioId": 7554076,
@@ -144,7 +144,7 @@
       },
       "label": "Responder 200 enseguida (eventos normales)",
       "filter": {
-        "name": "No es cierre ni resumen parcial",
+        "name": "Eventos normales, o cierre en modo CALLBACK",
         "conditions": [
           [
             {
@@ -156,6 +156,13 @@
               "a": "{{1.tipo}}",
               "o": "text:notequal",
               "b": "RESUMEN_PARCIAL"
+            }
+          ],
+          [
+            {
+              "a": "{{1.modoAnalisis}}",
+              "o": "text:equal",
+              "b": "CALLBACK"
             }
           ]
         ]
@@ -692,6 +699,63 @@
               "data": "{{19.data}}"
             }
           ]
+        }
+      }
+    },
+    {
+      "id": 21,
+      "module": "builtin:Resume",
+      "version": 1,
+      "parent": {
+        "moduleId": 13,
+        "kind": "errorHandler"
+      },
+      "label": "Ya se respondió (CALLBACK): seguir",
+      "config": {}
+    },
+    {
+      "id": 22,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parent": {
+        "moduleId": 15,
+        "kind": "route",
+        "index": 2
+      },
+      "label": "Devolver el análisis (CALLBACK, nube)",
+      "filter": {
+        "name": "Modo CALLBACK con URL de retorno",
+        "conditions": [
+          [
+            {
+              "a": "{{1.modoAnalisis}}",
+              "o": "text:equal",
+              "b": "CALLBACK"
+            },
+            {
+              "a": "{{1.urlCallback}}",
+              "o": "exist"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "authenticationType": "noAuth"
+        },
+        "mapper": {
+          "url": "{{1.urlCallback}}",
+          "method": "post",
+          "headers": [
+            {
+              "name": "X-Trigal-Secret",
+              "value": "MAKE_CALLBACK_SECRET (el de producción; se pega en Make)"
+            }
+          ],
+          "contentType": "custom",
+          "contentTypeValue": "application/json",
+          "rawBodyContent": "{{12.candidates[1].content.parts[1].text}}",
+          "parseResponse": true
         }
       }
     }

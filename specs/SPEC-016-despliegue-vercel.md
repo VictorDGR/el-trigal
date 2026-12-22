@@ -5,6 +5,13 @@
 **Depende de:** SPEC-008 a SPEC-015
 **Prioridad:** RÁPIDO. Primero que funcione en la nube con lo mínimo; las mejoras quedan anotadas como "después".
 
+## Decisiones del responsable (22/12/2026) tras revisar la documentación vigente
+- **Base de datos: Supabase gratis** en lugar de Neon. Motivo: el plan gratis de Neon da 100 CU-horas al mes y la base solo se duerme tras 5 min sin uso; con las tareas cada 5 min y la caja abierta todo el día se agotaría a mitad de mes ([límites de Neon](https://neon.com/faqs/free-plan-limits-and-quotas)). Supabase gratis: 500 MB, sin tope de horas, pausa solo tras 1 semana sin uso ([precios](https://supabase.com/pricing)). Región **US East (`us-east-1`)**, junto a las funciones de Vercel (`iad1`). `DATABASE_URL` = pooler en modo transacción (puerto 6543, `?pgbouncer=true`); `DIRECT_URL` = conexión directa ([Prisma + Supabase](https://www.prisma.io/docs/orm/overview/databases/supabase)). Donde esta spec dice "Neon", léase Supabase.
+- **Vercel Hobby ahora y Pro antes de usarlo con clientes reales:** el plan Hobby es solo para uso personal no comercial ([guía de uso justo](https://vercel.com/docs/limits/fair-use-guidelines)).
+- **Repositorio público** en GitHub (`VictorDGR/el-trigal`): ningún secreto en el repositorio (se limpió `backend/.env.example`, que tenía el secreto real de Google); los commits usan el correo `noreply` de GitHub.
+- **Dependencia aprobada:** `@vercel/functions` 4.0.7 (backend) para `waitUntil`: envío inmediato a Make después de cada cambio; cron-job.org queda como respaldo.
+- NestJS en Vercel: soporte sin configuración como una sola Vercel Function ([docs](https://vercel.com/docs/frameworks/backend/nestjs)); duración máxima con Fluid compute 300 s, paquete 250 MB ([límites](https://vercel.com/docs/functions/limitations)).
+
 ## 1. Objetivo
 Que El Trigal funcione en internet con HTTPS, **sin depender de que la PC del local esté encendida**, con los datos actuales migrados, la automatización de Make y el ingreso con Google funcionando.
 
