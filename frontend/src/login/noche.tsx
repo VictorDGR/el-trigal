@@ -1,4 +1,5 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { SaludApi } from '@el-trigal/shared';
 import { pedir } from '../api/cliente';
@@ -170,7 +171,12 @@ export function VistaClientes({ disponible, pie }: { disponible: boolean | undef
         ) : disponible ? (
           <>
             <BotonGoogle volver="portal" tono="noche" texto="Continuar con Google" />
-            <p className="text-sm text-noche-texto-suave">Inicia sesión para reservar</p>
+            <p className="text-sm text-noche-texto-suave">
+                Inicia sesión para reservar ·{' '}
+                <Link to="/privacidad" className="underline underline-offset-4 hover:text-oro">
+                  Política de privacidad
+                </Link>
+              </p>
           </>
         ) : (
           <MensajeNoche tipo="info">El ingreso de clientes aún no está disponible. Vuelve a intentarlo más tarde o consulta en el mostrador.</MensajeNoche>
@@ -246,7 +252,12 @@ export function VistaClientesPc({ disponible, pie }: { disponible: boolean | und
           ) : disponible ? (
             <>
               <BotonGoogle volver="portal" tono="noche" texto="Continuar con Google" />
-              <p className="text-sm text-noche-texto-suave">Inicia sesión para reservar</p>
+              <p className="text-sm text-noche-texto-suave">
+                Inicia sesión para reservar ·{' '}
+                <Link to="/privacidad" className="underline underline-offset-4 hover:text-oro">
+                  Política de privacidad
+                </Link>
+              </p>
             </>
           ) : (
             <MensajeNoche tipo="info">El ingreso de clientes aún no está disponible. Vuelve a intentarlo más tarde o consulta en el mostrador.</MensajeNoche>

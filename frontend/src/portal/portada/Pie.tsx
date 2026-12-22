@@ -35,7 +35,12 @@ export function Pie({ negocio }: { negocio: NegocioPublicoApi }) {
           </Link>
         </div>
       </div>
-      <p className="border-t border-sobre-primario/15 py-4 text-center text-sm opacity-60">© {new Date().getFullYear()} El Trigal · Potosí, Bolivia</p>
+      <p className="border-t border-sobre-primario/15 py-4 text-center text-sm opacity-60">
+        © {new Date().getFullYear()} El Trigal · Potosí, Bolivia ·{' '}
+        <Link to="/privacidad" className="underline underline-offset-4 hover:opacity-100">
+          Política de privacidad
+        </Link>
+      </p>
     </footer>
   );
 }

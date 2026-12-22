@@ -33,6 +33,7 @@ import { PaginaReservar } from './portal/reservas/PaginaReservar';
 import { PaginaReservasAdmin } from './admin/PaginaReservasAdmin';
 import { PaginaPortada } from './portal/portada/PaginaPortada';
 import { Raiz, RedirigirAlInicio, RequiereCliente, RequiereRol } from './rutas/RequiereRol';
+import { PaginaPrivacidad } from './portal/PaginaPrivacidad';
 
 export function App() {
   return (
@@ -43,6 +44,7 @@ export function App() {
         <Route path="/" element={<Raiz />} />
         <Route path="/portal" element={<PaginaPortada />} />
         <Route path="/portal/entrar" element={<PaginaEntrarPortal />} />
+        <Route path="/privacidad" element={<PaginaPrivacidad />} />
         <Route
           element={
             <RequiereCliente>
