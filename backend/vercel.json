@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd .. && npm ci",
+  "buildCommand": "cd .. && npm run build -w shared && cd backend && npx prisma generate && npm run build",
+  "regions": ["iad1"],
+  "functions": {
+    "src/main.ts": {
+      "maxDuration": 60,
+      "includeFiles": "../node_modules/pdfmake/build/fonts/Roboto/**"
+    }
+  }
+}

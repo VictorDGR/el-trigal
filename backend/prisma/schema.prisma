@@ -1,0 +1,556 @@
+// Esquema SPEC-001, ampliado en la Fase 2 (Enmienda 1, E12: cada spec declara lo que agrega).
+// Montos en centavos enteros (Int). Los campos de relación (listas y @relation) son virtuales
+// y no crean columnas.
+
+generator client {
+  provider      = "prisma-client-js"
+  // SPEC-016: "native" para la PC; rhel-openssl-3.0.x para las funciones de Vercel
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // nube: pooler en modo transacción (E2)
+  directUrl = env("DIRECT_URL") // conexión directa para las migraciones
+}
+
+enum Rol {
+  ADMIN
+  CAJERO
+  CLIENTE // SPEC-009
+}
+
+enum ModoVenta {
+  CANTIDAD
+  BOLIVIANOS
+}
+
+enum MetodoPago {
+  EFECTIVO
+  QR
+}
+
+enum EstadoPago {
+  REGISTRADO_MANUAL
+  CONFIRMADO_BANCO
+}
+
+enum EstadoVenta {
+  VALIDA
+  ANULADA
+}
+
+enum EstadoTurno {
+  ABIERTO
+  CERRADO
+}
+
+enum EstadoSolicitud {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+}
+
+model Usuario {
+  id               Int       @id @default(autoincrement())
+  nombre           String
+  rol              Rol
+  usuario          String?   @unique // solo ADMIN
+  passwordHash     String? // solo ADMIN
+  pinHash          String? // solo CAJERO
+  activo           Boolean   @default(true)
+  intentosFallidos Int       @default(0)
+  bloqueadoHasta   DateTime?
+  creadoEn         DateTime  @default(now())
+  correo           String?   @unique // SPEC-009: correo de Google en minúsculas (admin vinculado y clientes)
+  googleSub        String?   @unique // SPEC-009: id estable de la cuenta de Google
+
+  turnos                 Turno[]
+  ventas                 Venta[]
+  clientesCreados        Cliente[]
+  carrosRegistrados      Carro[]
+  solicitudesHechas      SolicitudAnulacion[]    @relation("SolicitudSolicitadaPor")
+  solicitudesResueltas   SolicitudAnulacion[]    @relation("SolicitudResueltaPor")
+  perfilCliente          PerfilCliente?
+  vinculosResueltos      SolicitudVinculo[]      @relation("VinculoResueltoPor")
+  configuracionesNegocio ConfiguracionNegocio[]
+  fotosNegocio           FotoNegocio[]
+  reservas               Reserva[]               @relation("ReservaCuenta")
+  reservasConfirmadas    Reserva[]               @relation("ReservaConfirmadaPor")
+  reservasCerradas       Reserva[]               @relation("ReservaCerradaPor")
+  historialReservas      HistorialReserva[]
+  resumenesParciales     ResumenParcial[]
+  cierresCreados         CierreDia[]             @relation("CierreCreadoPor")
+  cierresReabiertos      CierreDia[]             @relation("CierreReabiertoPor")
+  rechazosSincronizacion SincronizacionRechazo[] // SPEC-015
+}
+
+model TipoPan {
+  id                    Int     @id @default(autoincrement())
+  nombre                String  @unique
+  precioCentavos        Int
+  vendajePorcentaje     Int     @default(0) // 0..100
+  umbralVendajeCentavos Int     @default(0)
+  panesPorLata          Int
+  activo                Boolean @default(true)
+
+  lineasVenta      LineaVenta[]
+  carros           Carro[]
+  fotos            FotoNegocio[]
+  lineasReserva    LineaReserva[]
+  historialPrecios HistorialPrecio[] // SPEC-015
+}
+
+model Cliente {
+  id              Int      @id @default(autoincrement())
+  nombre          String
+  celular         String?
+  ciNit           String?
+  direccionTienda String?
+  creadoPorId     Int
+  creadoEn        DateTime @default(now())
+
+  creadoPor         Usuario            @relation(fields: [creadoPorId], references: [id])
+  ventas            Venta[]
+  perfilCliente     PerfilCliente?
+  vinculosAprobados SolicitudVinculo[]
+  reservas          Reserva[]
+}
+
+model Turno {
+  id                       Int         @id @default(autoincrement())
+  cajeroId                 Int
+  estado                   EstadoTurno @default(ABIERTO)
+  abiertoEn                DateTime    @default(now())
+  efectivoInicialCentavos  Int
+  cerradoEn                DateTime?
+  efectivoEsperadoCentavos Int?
+  efectivoContadoCentavos  Int?
+  diferenciaCentavos       Int?
+  observacionCierre        String?
+  esAjuste                 Boolean     @default(false) // SPEC-015 (L4): turno de ajuste creado por el admin
+
+  cajero Usuario @relation(fields: [cajeroId], references: [id])
+  ventas Venta[]
+}
+
+model Venta {
+  id            Int          @id @default(autoincrement())
+  turnoId       Int
+  cajeroId      Int
+  clienteId     Int?
+  fechaNegocio  DateTime     @db.Date // día en America/La_Paz
+  creadaEn      DateTime     @default(now())
+  totalCentavos Int
+  metodoPago    MetodoPago
+  estadoPago    EstadoPago   @default(REGISTRADO_MANUAL)
+  estado        EstadoVenta  @default(VALIDA)
+  lineas        LineaVenta[]
+
+  turno                    Turno                @relation(fields: [turnoId], references: [id])
+  cajero                   Usuario              @relation(fields: [cajeroId], references: [id])
+  cliente                  Cliente?             @relation(fields: [clienteId], references: [id])
+  solicitudesAnulacion     SolicitudAnulacion[]
+  // SPEC-012: historial; nunca se modifica (R2). Sin @unique: una reserva puede entregarse otra vez si se anuló la venta.
+  reservaId                Int?
+  reserva                  Reserva?             @relation("VentaDeReserva", fields: [reservaId], references: [id])
+  reservaVigente           Reserva?             @relation("ReservaVentaVigente")
+  // SPEC-015: venta local-first (uuid del dispositivo) y marcas de la sincronización
+  uuid                     String?              @unique
+  origen                   OrigenVenta          @default(ONLINE)
+  creadaEnDispositivo      DateTime?
+  sincronizadaEn           DateTime?
+  diferenciaPrecio         Boolean              @default(false)
+  diferenciaPrecioCentavos Int?
+  sincronizadaTrasCierre   Boolean              @default(false)
+  relojDudoso              Boolean              @default(false)
+}
+
+model LineaVenta {
+  id                        Int       @id @default(autoincrement())
+  ventaId                   Int
+  tipoPanId                 Int
+  modo                      ModoVenta
+  valorIngresado            Int // panes (CANTIDAD) o centavos (BOLIVIANOS)
+  precioCentavosSnapshot    Int
+  vendajePorcentajeSnapshot Int
+  umbralVendajeSnapshot     Int
+  panesPagados              Int
+  panesVendaje              Int
+  panesEntregados           Int
+  montoCentavos             Int
+
+  venta   Venta   @relation(fields: [ventaId], references: [id])
+  tipoPan TipoPan @relation(fields: [tipoPanId], references: [id])
+}
+
+model Carro {
+  id                     Int       @id @default(autoincrement())
+  fechaNegocio           DateTime  @db.Date
+  numeroDelDia           Int // 1, 2, 3… por fecha (todos los tipos)
+  tipoPanId              Int
+  latasCompletas         Int
+  panesPorLata           Int
+  panesUltimaLata        Int       @default(0)
+  totalPanes             Int
+  registradoPorId        Int
+  registradoEn           DateTime  @default(now())
+  // SPEC-015
+  uuid                   String?   @unique
+  creadoEnDispositivo    DateTime?
+  sincronizadoEn         DateTime?
+  sincronizadoTrasCierre Boolean   @default(false)
+  relojDudoso            Boolean   @default(false)
+
+  tipoPan       TipoPan @relation(fields: [tipoPanId], references: [id])
+  registradoPor Usuario @relation(fields: [registradoPorId], references: [id])
+
+  @@unique([fechaNegocio, numeroDelDia])
+}
+
+model SolicitudAnulacion {
+  id              Int             @id @default(autoincrement())
+  ventaId         Int
+  solicitadaPorId Int
+  motivo          String
+  estado          EstadoSolicitud @default(PENDIENTE)
+  resueltaPorId   Int?
+  resueltaEn      DateTime?
+  comentarioAdmin String?
+  creadaEn        DateTime        @default(now())
+
+  venta         Venta    @relation(fields: [ventaId], references: [id])
+  solicitadaPor Usuario  @relation("SolicitudSolicitadaPor", fields: [solicitadaPorId], references: [id])
+  resueltaPor   Usuario? @relation("SolicitudResueltaPor", fields: [resueltaPorId], references: [id])
+}
+
+// SPEC-009: perfil de un usuario CLIENTE (portal). 1 a 1 con Usuario; a lo sumo una cuenta por Cliente.
+model PerfilCliente {
+  id            Int      @id @default(autoincrement())
+  usuarioId     Int      @unique
+  nombre        String
+  celular       String // normalizado: 8 dígitos, empieza con 6 o 7
+  nombreTienda  String
+  clienteId     Int?     @unique
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  usuario     Usuario            @relation(fields: [usuarioId], references: [id])
+  cliente     Cliente?           @relation(fields: [clienteId], references: [id])
+  solicitudes SolicitudVinculo[]
+}
+
+// SPEC-009: pedido de vincular una cuenta del portal con un Cliente que ya existe (lo resuelve el admin).
+model SolicitudVinculo {
+  id              Int             @id @default(autoincrement())
+  perfilId        Int
+  nota            String?
+  estado          EstadoSolicitud @default(PENDIENTE)
+  clienteId       Int?
+  resueltaPorId   Int?
+  resueltaEn      DateTime?
+  comentarioAdmin String?
+  creadaEn        DateTime        @default(now())
+
+  perfil      PerfilCliente @relation(fields: [perfilId], references: [id])
+  cliente     Cliente?      @relation(fields: [clienteId], references: [id])
+  resueltaPor Usuario?      @relation("VinculoResueltoPor", fields: [resueltaPorId], references: [id])
+}
+
+// SPEC-010: textos, contacto y horario de la portada pública. Una sola fila (id = 1).
+model ConfiguracionNegocio {
+  id                      Int      @id @default(1)
+  heroTitulo              String
+  heroDestacado           String
+  heroSubtitulo           String
+  historia                String
+  direccion               String?
+  enlaceMaps              String?
+  whatsapp                String? // 591 + 8 dígitos
+  franja                  String[]
+  horario                 Json // [{ dia: 1..7, abierto, abre: "HH:MM", cierra: "HH:MM" }]
+  // SPEC-011: límites de reservas (todas con valor por defecto, E12)
+  reservasActivas         Boolean  @default(true)
+  reservaMaxPanes         Int      @default(200)
+  reservaAnticipacionMin  Int      @default(30)
+  reservaDiasMaximos      Int      @default(1)
+  reservaToleranciaMin    Int      @default(30)
+  reservaCancelarHastaMin Int      @default(30)
+  reservaMaxActivasPorDia Int      @default(2)
+  reservaCupoFuturo       Json     @default("{}") // { "<tipoPanId>": cupo diario para días futuros }
+  reservaRecordatorioMin  Int      @default(5) // SPEC-012 R7: repetir aviso si sigue pendiente
+  actualizadoEn           DateTime @updatedAt
+  actualizadoPorId        Int?
+
+  actualizadoPor Usuario? @relation(fields: [actualizadoPorId], references: [id])
+}
+
+enum CategoriaFoto {
+  PAN
+  LOCAL
+}
+
+// SPEC-010: fotos de la portada, guardadas en la base ya optimizadas (E2: nada en disco).
+model FotoNegocio {
+  id               Int           @id @default(autoincrement())
+  categoria        CategoriaFoto
+  tipoPanId        Int?
+  mime             String
+  datos            Bytes
+  ancho            Int
+  alto             Int
+  version          String
+  textoAlternativo String
+  orden            Int           @default(0)
+  creadaEn         DateTime      @default(now())
+  creadaPorId      Int?
+
+  tipoPan   TipoPan? @relation(fields: [tipoPanId], references: [id])
+  creadaPor Usuario? @relation(fields: [creadaPorId], references: [id])
+
+  @@index([categoria, tipoPanId, orden])
+}
+
+enum EstadoReserva {
+  PENDIENTE
+  CONFIRMADA
+  ENTREGADA
+  CANCELADA
+  RECHAZADA
+  VENCIDA
+}
+
+// SPEC-011: reserva de un cliente vinculado. No toca caja ni turnos.
+model Reserva {
+  id                    Int           @id @default(autoincrement())
+  clienteId             Int
+  usuarioId             Int
+  fechaRetiro           DateTime      @db.Date // día en America/La_Paz
+  retiroEn              DateTime
+  limiteEn              DateTime // retiroEn + tolerancia
+  estado                EstadoReserva @default(PENDIENTE)
+  montoEstimadoCentavos Int
+  nota                  String?
+  creadaEn              DateTime      @default(now())
+  confirmadaEn          DateTime?
+  confirmadaPorId       Int?
+  cerradaEn             DateTime?
+  cerradaPorId          Int?
+  motivo                String?
+  // SPEC-012
+  listoA                DateTime? // "Listo a las HH:MM" (siguiente tanda); null = listo ahora
+  notaCajera            String?
+  confirmadaConCambios  Boolean       @default(false)
+  ventaId               Int?          @unique // venta vigente que la entregó (R2: el vínculo vive aquí)
+
+  cliente       Cliente            @relation(fields: [clienteId], references: [id])
+  usuario       Usuario            @relation("ReservaCuenta", fields: [usuarioId], references: [id])
+  confirmadaPor Usuario?           @relation("ReservaConfirmadaPor", fields: [confirmadaPorId], references: [id])
+  cerradaPor    Usuario?           @relation("ReservaCerradaPor", fields: [cerradaPorId], references: [id])
+  venta         Venta?             @relation("ReservaVentaVigente", fields: [ventaId], references: [id])
+  ventas        Venta[]            @relation("VentaDeReserva")
+  historial     HistorialReserva[]
+  lineas        LineaReserva[]
+
+  @@index([fechaRetiro, estado])
+  @@index([clienteId, fechaRetiro])
+  @@index([estado, limiteEn])
+}
+
+model LineaReserva {
+  id                     Int  @id @default(autoincrement())
+  reservaId              Int
+  tipoPanId              Int
+  cantidad               Int // panes pagados (P3)
+  cantidadPedida         Int? // SPEC-012 R3: lo que pidió el cliente, si la cajera lo redujo
+  panesEntregados        Int // con yapa: lo que descuenta del disponible
+  precioCentavosSnapshot Int
+  montoEstimadoCentavos  Int
+
+  reserva Reserva @relation(fields: [reservaId], references: [id])
+  tipoPan TipoPan @relation(fields: [tipoPanId], references: [id])
+
+  @@unique([reservaId, tipoPanId])
+}
+
+// SPEC-012 R8: todo cambio de estado de una reserva. usuarioId null = tarea automática.
+model HistorialReserva {
+  id             Int            @id @default(autoincrement())
+  reservaId      Int
+  estadoAnterior EstadoReserva?
+  estadoNuevo    EstadoReserva
+  usuarioId      Int?
+  motivo         String?
+  creadaEn       DateTime       @default(now())
+
+  reserva Reserva  @relation(fields: [reservaId], references: [id])
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@index([reservaId])
+}
+
+// ─── SPEC-013: automatización con Make.com (outbox, E7) ───
+
+enum TipoEnvio {
+  TURNO_CERRADO
+  DESCUADRE
+  AUDITORIA
+  CIERRE_DIA
+  RESUMEN_PARCIAL
+  PRUEBA
+}
+
+enum EstadoEnvio {
+  PENDIENTE
+  ENVIADO
+  FALLIDO
+}
+
+// Cada evento se guarda en la misma transacción que el hecho; una tarea lo envía después con reintentos.
+model EnvioExterno {
+  id                Int         @id @default(autoincrement())
+  tipo              TipoEnvio
+  subtipo           String?
+  claveIdempotencia String      @unique
+  payload           Json
+  estado            EstadoEnvio @default(PENDIENTE)
+  intentos          Int         @default(0)
+  siguienteIntento  DateTime    @default(now())
+  ultimoError       String?
+  codigoRespuesta   Int?
+  creadoEn          DateTime    @default(now())
+  enviadoEn         DateTime?
+
+  resumenParcial ResumenParcial?
+  cierreDia      CierreDia?
+
+  @@index([estado, siguienteIntento])
+}
+
+// Fila única (id = 1).
+model ConfiguracionAutomatizacion {
+  id                          Int     @id @default(1)
+  umbralDescuadreCentavos     Int     @default(500)
+  horaCierre                  String  @default("20:00")
+  cierreAutomaticoActivo      Boolean @default(true)
+  horaCierreForzado           String  @default("23:30")
+  minutosEntreResumenes       Int     @default(15)
+  maxResumenesParcialesPorDia Int     @default(2) // SPEC-014 C9
+}
+
+// Foto de lo enviado en un resumen parcial (lo llena SPEC-014). No es un cierre.
+model ResumenParcial {
+  id             Int      @id @default(autoincrement())
+  fecha          DateTime @db.Date
+  hasta          String // "HH:MM"
+  payload        Json
+  creadoPorId    Int
+  creadoEn       DateTime @default(now())
+  envioExternoId Int      @unique
+
+  creadoPor    Usuario      @relation(fields: [creadoPorId], references: [id])
+  envioExterno EnvioExterno @relation(fields: [envioExternoId], references: [id])
+  analisis     AnalisisIA?
+}
+
+// ─── SPEC-014: cierre de día + análisis IA ───
+
+enum EstadoCierre {
+  VIGENTE
+  REABIERTO
+}
+
+enum EstadoAnalisis {
+  PENDIENTE
+  VALIDADO
+  REQUIERE_REVISION
+  NO_RECIBIDO
+}
+
+// Consolidado inmutable por fecha y versión. Solo un VIGENTE por fecha (índice parcial en la migración).
+model CierreDia {
+  id               Int          @id @default(autoincrement())
+  fecha            DateTime     @db.Date
+  version          Int
+  estado           EstadoCierre @default(VIGENTE)
+  forzado          Boolean      @default(false)
+  consolidado      Json
+  creadoPorId      Int? // null = cierre automático
+  creadoEn         DateTime     @default(now())
+  reabiertoEn      DateTime?
+  reabiertoPorId   Int?
+  motivoReapertura String? // solo en el sistema; nunca viaja a Make (E6)
+  envioExternoId   Int?         @unique
+
+  creadoPor    Usuario?      @relation("CierreCreadoPor", fields: [creadoPorId], references: [id])
+  reabiertoPor Usuario?      @relation("CierreReabiertoPor", fields: [reabiertoPorId], references: [id])
+  envioExterno EnvioExterno? @relation(fields: [envioExternoId], references: [id])
+  analisis     AnalisisIA?
+
+  @@unique([fecha, version])
+}
+
+// Análisis de la IA de un cierre o de un resumen parcial (uno por cada uno; los reintentos lo actualizan).
+model AnalisisIA {
+  id               Int            @id @default(autoincrement())
+  cierreDiaId      Int?           @unique
+  resumenParcialId Int?           @unique
+  estado           EstadoAnalisis @default(PENDIENTE)
+  contenido        Json?
+  discrepancias    Json?
+  reintentos       Int            @default(0)
+  recibidoEn       DateTime?
+  creadoEn         DateTime       @default(now())
+
+  cierreDia      CierreDia?      @relation(fields: [cierreDiaId], references: [id])
+  resumenParcial ResumenParcial? @relation(fields: [resumenParcialId], references: [id])
+}
+
+// ─── SPEC-015: caja local-first ───
+
+enum OrigenVenta {
+  ONLINE
+  OFFLINE
+}
+
+enum TipoSincronizacion {
+  VENTA
+  CARRO
+}
+
+/// Precio, vendaje y umbral vigentes de cada tipo de pan en el tiempo (para validar ventas sincronizadas tarde).
+model HistorialPrecio {
+  id                    Int       @id @default(autoincrement())
+  tipoPanId             Int
+  precioCentavos        Int
+  vendajePorcentaje     Int
+  umbralVendajeCentavos Int
+  vigenteDesde          DateTime
+  vigenteHasta          DateTime?
+  cambiadoPorId         Int? // vacío en la fila inicial de la migración
+
+  tipoPan TipoPan @relation(fields: [tipoPanId], references: [id])
+
+  @@index([tipoPanId, vigenteDesde])
+}
+
+/// Lo que el servidor rechazó al sincronizar. Nunca se borra (E8).
+model SincronizacionRechazo {
+  id             Int                @id @default(autoincrement())
+  tipo           TipoSincronizacion
+  uuid           String
+  payload        Json
+  motivo         String
+  cajeroId       Int
+  dispositivo    String?
+  creadoEn       DateTime           @default(now())
+  resuelto       Boolean            @default(false)
+  resueltoPorId  Int?
+  resueltoEn     DateTime?
+  notaResolucion String?
+  ventaId        Int? // venta registrada al resolver (L4)
+
+  cajero Usuario @relation(fields: [cajeroId], references: [id])
+
+  @@unique([tipo, uuid])
+}

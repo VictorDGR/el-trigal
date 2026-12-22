@@ -1,0 +1,699 @@
+{
+  "_nota": "Escenario 'El Trigal - Eventos' de Make.com (SPEC-013 §9 y §9.1). Diseño en el formato de módulos del MCP de Make (scenario_create), no el blueprint nativo del editor. SIN secretos ni datos personales: el secreto, la URL del webhook, el correo del dueño y los ids de conexión/hoja van como marcadores; los valores reales están solo en Make y en backend/.env.",
+  "estado": "completo para SPEC-013 y SPEC-014. PRUEBA no tiene rama propia (recibe el 200 de la rama 0 y termina).",
+  "make": {
+    "zona": "us2.make.com",
+    "scenarioId": 7554076,
+    "teamId": 3667608,
+    "dataStore": {
+      "id": 234386,
+      "nombre": "envios",
+      "maxSizeMB": 1,
+      "dataStructureId": 631383
+    },
+    "dataStructure": {
+      "id": 631383,
+      "nombre": "El Trigal - envio recibido",
+      "campos": [
+        "tipo",
+        "subtipo",
+        "recibidoEn"
+      ]
+    },
+    "hoja": {
+      "nombre": "El Trigal - Registro",
+      "pestanas": [
+        "Turnos",
+        "Descuadres",
+        "Auditoría",
+        "Cierres"
+      ]
+    },
+    "pasoManual": "Webhook 'El Trigal - Eventos' con 'Get request headers' = Sí (lo activó el responsable).",
+    "plantillaDocs": {
+      "nombre": "Plantilla Informe El Trigal",
+      "id": "ID_PLANTILLA_DOCS (en el Drive de la conexión de Google)",
+      "etiquetas": [
+        "titulo",
+        "version_texto",
+        "total_bs",
+        "num_ventas",
+        "panes_entregados",
+        "efectivo_bs",
+        "qr_bs",
+        "sobrante_texto",
+        "var_total_vs_promedio_7d",
+        "resumen_ejecutivo",
+        "hechos_lista",
+        "analisis_lista",
+        "decisiones_lista",
+        "riesgos_lista",
+        "generado_en"
+      ]
+    }
+  },
+  "name": "El Trigal - Eventos",
+  "scheduling": {
+    "type": "immediately"
+  },
+  "modules": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "root": "main",
+      "label": "Eventos de El Trigal",
+      "config": {}
+    },
+    {
+      "id": 3,
+      "module": "datastore:ExistRecord",
+      "version": 1,
+      "follows": 1,
+      "label": "¿Ya llegó este evento?",
+      "config": {
+        "parameters": {
+          "datastore": 234386
+        },
+        "mapper": {
+          "key": "{{1.claveIdempotencia}}"
+        }
+      },
+      "filter": {
+        "name": "Secreto X-Trigal-Secret correcto",
+        "conditions": [
+          [
+            {
+              "a": "{{get(map(1.`__IMTHEADERS__`; \"value\"; \"name\"; \"x-trigal-secret\"); 1)}}",
+              "o": "text:equal",
+              "b": "MAKE_WEBHOOK_SECRET (el de backend/.env)"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "module": "datastore:AddRecord",
+      "version": 1,
+      "follows": 3,
+      "label": "Guardar clave (anti-duplicados)",
+      "filter": {
+        "name": "Evento nuevo",
+        "conditions": [
+          [
+            {
+              "a": "{{3.exist}}",
+              "o": "boolean:equal",
+              "b": "false"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "datastore": 234386
+        },
+        "mapper": {
+          "key": "{{1.claveIdempotencia}}",
+          "overwrite": false,
+          "data": {
+            "tipo": "{{1.tipo}}",
+            "subtipo": "{{1.subtipo}}",
+            "recibidoEn": "{{now}}"
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "follows": 4,
+      "label": "Por tipo de evento",
+      "config": {}
+    },
+    {
+      "id": 11,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "parent": {
+        "moduleId": 5,
+        "kind": "route",
+        "index": 0
+      },
+      "label": "Responder 200 enseguida (eventos normales)",
+      "filter": {
+        "name": "No es cierre ni resumen parcial",
+        "conditions": [
+          [
+            {
+              "a": "{{1.tipo}}",
+              "o": "text:notequal",
+              "b": "CIERRE_DIA"
+            },
+            {
+              "a": "{{1.tipo}}",
+              "o": "text:notequal",
+              "b": "RESUMEN_PARCIAL"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "mapper": {
+          "status": 200,
+          "body": "ok"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "label": "Fila en Turnos",
+      "filter": {
+        "name": "TURNO_CERRADO",
+        "conditions": [
+          [
+            {
+              "a": "{{1.tipo}}",
+              "o": "text:equal",
+              "b": "TURNO_CERRADO"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GOOGLE (Victor's Google connection)"
+        },
+        "mapper": {
+          "mode": "map",
+          "spreadsheetId": "ID_DE_LA_HOJA El Trigal - Registro",
+          "sheetId": "Turnos",
+          "includesHeaders": false,
+          "tableFirstRow": "A1:Z1",
+          "valueInputOption": "USER_ENTERED",
+          "insertDataOption": "INSERT_ROWS",
+          "values": {
+            "0": "{{1.fecha}}",
+            "1": "{{1.turnoId}}",
+            "2": "{{1.cajero}}",
+            "3": "{{1.abierto}}",
+            "4": "{{1.cerrado}}",
+            "5": "{{formatNumber(1.efectivoInicialCentavos / 100; 2; \",\"; \".\")}}",
+            "6": "{{formatNumber(1.ventasEfectivoCentavos / 100; 2; \",\"; \".\")}}",
+            "7": "{{formatNumber(1.ventasQrCentavos / 100; 2; \",\"; \".\")}}",
+            "8": "{{1.numeroVentas}}",
+            "9": "{{formatNumber(1.efectivoEsperadoCentavos / 100; 2; \",\"; \".\")}}",
+            "10": "{{formatNumber(1.efectivoContadoCentavos / 100; 2; \",\"; \".\")}}",
+            "11": "{{formatNumber(1.diferenciaCentavos / 100; 2; \",\"; \".\")}}",
+            "12": "{{if(1.tieneObservacion; \"Sí\"; \"No\")}}"
+          }
+        }
+      },
+      "follows": 11
+    },
+    {
+      "id": 7,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "label": "Fila en Descuadres",
+      "parent": {
+        "moduleId": 5,
+        "kind": "route",
+        "index": 1
+      },
+      "filter": {
+        "name": "DESCUADRE",
+        "conditions": [
+          [
+            {
+              "a": "{{1.tipo}}",
+              "o": "text:equal",
+              "b": "DESCUADRE"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GOOGLE (Victor's Google connection)"
+        },
+        "mapper": {
+          "mode": "map",
+          "spreadsheetId": "ID_DE_LA_HOJA El Trigal - Registro",
+          "sheetId": "Descuadres",
+          "includesHeaders": false,
+          "tableFirstRow": "A1:Z1",
+          "valueInputOption": "USER_ENTERED",
+          "insertDataOption": "INSERT_ROWS",
+          "values": {
+            "0": "{{1.fecha}}",
+            "1": "{{1.turnoId}}",
+            "2": "{{1.cajero}}",
+            "3": "{{formatNumber(1.diferenciaCentavos / 100; 2; \",\"; \".\")}}",
+            "4": "{{1.resultado}}",
+            "5": "{{formatNumber(1.umbralCentavos / 100; 2; \",\"; \".\")}}"
+          }
+        }
+      }
+    },
+    {
+      "id": 9,
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "follows": 7,
+      "label": "Correo de descuadre al dueño",
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GMAIL (Victor's Gmail connection)"
+        },
+        "mapper": {
+          "to": [
+            "CORREO_DEL_DUENO"
+          ],
+          "subject": "⚠️ Descuadre de Bs {{formatNumber(abs(1.diferenciaCentavos) / 100; 2; \",\"; \".\")}} en el turno de {{1.cajero}}",
+          "bodyType": "rawHtml",
+          "content": "(ver Make: fecha, turno, cajero, falta/sobra, umbral, esperado, contado y si hay observación; el texto de la observación NO viaja, M2)"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "label": "Fila en Auditoría",
+      "parent": {
+        "moduleId": 5,
+        "kind": "route",
+        "index": 2
+      },
+      "filter": {
+        "name": "AUDITORIA",
+        "conditions": [
+          [
+            {
+              "a": "{{1.tipo}}",
+              "o": "text:equal",
+              "b": "AUDITORIA"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GOOGLE (Victor's Google connection)"
+        },
+        "mapper": {
+          "mode": "map",
+          "spreadsheetId": "ID_DE_LA_HOJA El Trigal - Registro",
+          "sheetId": "Auditoría",
+          "includesHeaders": false,
+          "tableFirstRow": "A1:Z1",
+          "valueInputOption": "USER_ENTERED",
+          "insertDataOption": "INSERT_ROWS",
+          "values": {
+            "0": "{{formatDate(1.fechaHora; \"DD/MM/YYYY HH:mm\"; \"America/La_Paz\")}}",
+            "1": "{{1.subtipo}}",
+            "2": "{{1.hechoPor}}",
+            "3": "{{1.detalle.tipoPan}}{{1.detalle.cajero}}{{1.detalle.cliente}}{{if(1.detalle.venta; \"Venta #\"; \"\")}}{{1.detalle.venta}}{{if(1.detalle.antes; \": \"; \"\")}}{{1.detalle.antes}}{{if(1.detalle.despues; \" → \"; \"\")}}{{1.detalle.despues}}{{if(1.detalle.montoBs; \" · \"; \"\")}}{{1.detalle.montoBs}}{{if(1.detalle.pidio; \" · pidió: \"; \"\")}}{{1.detalle.pidio}}{{if(1.detalle.como; \" · \"; \"\")}}{{1.detalle.como}}"
+          }
+        }
+      }
+    },
+    {
+      "id": 10,
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "follows": 8,
+      "label": "Correo de auditoría al dueño",
+      "filter": {
+        "name": "Precio, anulación, cierre forzado, análisis a revisar, día reabierto y ventas tras el cierre",
+        "conditions": [
+          [
+            {
+              "a": "{{1.subtipo}}",
+              "o": "text:equal",
+              "b": "PRECIO_CAMBIADO"
+            }
+          ],
+          [
+            {
+              "a": "{{1.subtipo}}",
+              "o": "text:equal",
+              "b": "ANULACION_APROBADA"
+            }
+          ],
+          [
+            {
+              "a": "{{1.subtipo}}",
+              "o": "text:equal",
+              "b": "CIERRE_FORZADO"
+            }
+          ],
+          [
+            {
+              "a": "{{1.subtipo}}",
+              "o": "text:equal",
+              "b": "ANALISIS_REQUIERE_REVISION"
+            }
+          ],
+          [
+            {
+              "a": "{{1.subtipo}}",
+              "o": "text:equal",
+              "b": "DIA_REABIERTO"
+            }
+          ],
+          [
+            {
+              "a": "{{1.subtipo}}",
+              "o": "text:equal",
+              "b": "VENTAS_TRAS_CIERRE"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GMAIL (Victor's Gmail connection)"
+        },
+        "mapper": {
+          "to": [
+            "CORREO_DEL_DUENO"
+          ],
+          "subject": "El Trigal · {{if(1.subtipo = \"PRECIO_CAMBIADO\"; \"Cambio de precio\"; if(1.subtipo = \"ANULACION_APROBADA\"; \"Anulación aprobada\"; if(1.subtipo = \"CIERRE_FORZADO\"; \"Cierre de día forzado\"; if(1.subtipo = \"ANALISIS_REQUIERE_REVISION\"; \"El análisis de la IA requiere revisión\"; if(1.subtipo = \"DIA_REABIERTO\"; \"Día reabierto\"; \"Llegaron ventas después del cierre del día\")))))}} · {{1.hechoPor}}",
+          "bodyType": "rawHtml",
+          "content": "(ver Make: tipo, fecha y hora, quién lo hizo, detalle antes → después; día, versión, resumen parcial, cifras que no coinciden, turnos abiertos y, en VENTAS_TRAS_CIERRE, cuántas ventas y carros llegaron después del cierre y por cuánto — SPEC-015)"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "module": "gemini-ai:createACompletionGeminiPro",
+      "version": 1,
+      "parent": {
+        "moduleId": 5,
+        "kind": "route",
+        "index": 3
+      },
+      "label": "IA: análisis del día (Gemini)",
+      "filter": {
+        "name": "CIERRE_DIA o RESUMEN_PARCIAL",
+        "conditions": [
+          [
+            {
+              "a": "{{1.tipo}}",
+              "o": "text:equal",
+              "b": "CIERRE_DIA"
+            }
+          ],
+          [
+            {
+              "a": "{{1.tipo}}",
+              "o": "text:equal",
+              "b": "RESUMEN_PARCIAL"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GEMINI (Victor's Gemini AI connection, la del otro proyecto, C1)"
+        },
+        "mapper": {
+          "model": "gemini-3.8-flash",
+          "system_instruction": {
+            "parts": [
+              {
+                "text": "(prompt de sistema de SPEC-014 §11, copiado tal cual)"
+              }
+            ]
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "type": "text",
+                  "text": "{{1.consolidadoTexto}}"
+                }
+              ]
+            }
+          ],
+          "generationConfig": {
+            "responseMimeType": "application/json",
+            "temperature": 0.2
+          }
+        }
+      }
+    },
+    {
+      "id": 13,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "follows": 12,
+      "label": "Responder con el análisis (RESPUESTA_DIRECTA)",
+      "config": {
+        "mapper": {
+          "status": 200,
+          "body": "{{12.candidates[1].content.parts[1].text}}"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "follows": 13,
+      "label": "Leer el JSON del análisis",
+      "config": {
+        "mapper": {
+          "json": "{{12.candidates[1].content.parts[1].text}}"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "follows": 14,
+      "label": "Hoja y correo"
+    },
+    {
+      "id": 16,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parent": {
+        "moduleId": 15,
+        "kind": "route",
+        "index": 0
+      },
+      "label": "Fila en Cierres",
+      "filter": {
+        "name": "CIERRE_DIA (primer envío)",
+        "conditions": [
+          [
+            {
+              "a": "{{1.tipo}}",
+              "o": "text:equal",
+              "b": "CIERRE_DIA"
+            },
+            {
+              "a": "{{1.reenviarCorreo}}",
+              "o": "boolean:equal",
+              "b": "true"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GOOGLE (Victor's Google connection)"
+        },
+        "mapper": {
+          "mode": "map",
+          "spreadsheetId": "ID_HOJA (El Trigal - Registro)",
+          "sheetId": "Cierres",
+          "tableFirstRow": "A1:Z1",
+          "includesHeaders": false,
+          "insertDataOption": "INSERT_ROWS",
+          "valueInputOption": "USER_ENTERED",
+          "insertUnformatted": false,
+          "values": {
+            "0": "{{1.informe.fecha}}{{if(1.consolidado.meta.version > 1; \" (v\"; \"\")}}{{if(1.consolidado.meta.version > 1; 1.consolidado.meta.version; \"\")}}{{if(1.consolidado.meta.version > 1; \")\"; \"\")}}",
+            "1": "{{formatNumber(1.consolidado.ventas.totalCentavos / 100; 2; \",\"; \".\")}}",
+            "2": "{{1.cifras.panes_entregados}}",
+            "3": "{{formatNumber(1.consolidado.pagos.efectivoCentavos / 100; 2; \",\"; \".\")}}",
+            "4": "{{formatNumber(1.consolidado.pagos.qrCentavos / 100; 2; \",\"; \".\")}}",
+            "5": "{{1.cifras.sobrante_texto}}",
+            "6": "Generado por IA (sin validar)"
+          }
+        }
+      }
+    },
+    {
+      "id": 17,
+      "module": "google-docs:createADocumentFromTemplate",
+      "version": 1,
+      "parent": {
+        "moduleId": 15,
+        "kind": "route",
+        "index": 1
+      },
+      "label": "Documento desde la plantilla",
+      "filter": {
+        "name": "Reenviar correo",
+        "conditions": [
+          [
+            {
+              "a": "{{1.reenviarCorreo}}",
+              "o": "boolean:equal",
+              "b": "true"
+            }
+          ]
+        ]
+      },
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GOOGLE (Victor's Google connection)"
+        },
+        "mapper": {
+          "select": "map",
+          "document": "ID_PLANTILLA_DOCS",
+          "name": "Informe El Trigal {{1.consolidado.meta.fecha}}{{if(1.tipo = \"RESUMEN_PARCIAL\"; \" parcial \"; \"\")}}{{if(1.tipo = \"RESUMEN_PARCIAL\"; replace(1.informe.hasta; \":\"; \"h\"); \"\")}}{{if(1.consolidado.meta.version > 1; \" v\"; \"\")}}{{if(1.consolidado.meta.version > 1; 1.consolidado.meta.version; \"\")}}",
+          "destination": "drive",
+          "folderId": "/",
+          "requests": [
+            {
+              "text": "titulo",
+              "replaceText": "{{if(1.tipo = \"RESUMEN_PARCIAL\"; \"Resumen parcial hasta las \"; \"Informe del día \")}}{{if(1.tipo = \"RESUMEN_PARCIAL\"; 1.informe.hasta; 1.informe.fecha)}}"
+            },
+            {
+              "text": "version_texto",
+              "replaceText": "{{1.informe.version_texto}}"
+            },
+            {
+              "text": "total_bs",
+              "replaceText": "{{1.cifras.total_bs}}"
+            },
+            {
+              "text": "num_ventas",
+              "replaceText": "{{1.cifras.num_ventas}}"
+            },
+            {
+              "text": "panes_entregados",
+              "replaceText": "{{1.cifras.panes_entregados}}"
+            },
+            {
+              "text": "efectivo_bs",
+              "replaceText": "{{1.cifras.efectivo_bs}}"
+            },
+            {
+              "text": "qr_bs",
+              "replaceText": "{{1.cifras.qr_bs}}"
+            },
+            {
+              "text": "sobrante_texto",
+              "replaceText": "{{1.cifras.sobrante_texto}}"
+            },
+            {
+              "text": "var_total_vs_promedio_7d",
+              "replaceText": "{{ifempty(1.cifras.var_total_vs_promedio_7d; \"sin historia suficiente\")}}"
+            },
+            {
+              "text": "resumen_ejecutivo",
+              "replaceText": "{{14.resumen_ejecutivo}}"
+            },
+            {
+              "text": "hechos_lista",
+              "replaceText": "{{ifempty(join(map(14.hechos; \"texto\"); newline); \"—\")}}"
+            },
+            {
+              "text": "analisis_lista",
+              "replaceText": "{{ifempty(join(14.analisis; newline); \"—\")}}"
+            },
+            {
+              "text": "decisiones_lista",
+              "replaceText": "{{if(length(14.decisiones_sugeridas) >= 1; get(map(14.decisiones_sugeridas; \"accion\"); 1); \"\")}}{{if(length(14.decisiones_sugeridas) >= 1; \" — \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 1; get(map(14.decisiones_sugeridas; \"justificacion\"); 1); \"\")}}{{if(length(14.decisiones_sugeridas) >= 1; \" (confianza \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 1; get(map(14.decisiones_sugeridas; \"confianza\"); 1); \"\")}}{{if(length(14.decisiones_sugeridas) >= 1; \")\"; \"\")}}{{if(length(14.decisiones_sugeridas) > 1; newline; \"\")}}{{if(length(14.decisiones_sugeridas) >= 2; get(map(14.decisiones_sugeridas; \"accion\"); 2); \"\")}}{{if(length(14.decisiones_sugeridas) >= 2; \" — \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 2; get(map(14.decisiones_sugeridas; \"justificacion\"); 2); \"\")}}{{if(length(14.decisiones_sugeridas) >= 2; \" (confianza \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 2; get(map(14.decisiones_sugeridas; \"confianza\"); 2); \"\")}}{{if(length(14.decisiones_sugeridas) >= 2; \")\"; \"\")}}{{if(length(14.decisiones_sugeridas) > 2; newline; \"\")}}{{if(length(14.decisiones_sugeridas) >= 3; get(map(14.decisiones_sugeridas; \"accion\"); 3); \"\")}}{{if(length(14.decisiones_sugeridas) >= 3; \" — \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 3; get(map(14.decisiones_sugeridas; \"justificacion\"); 3); \"\")}}{{if(length(14.decisiones_sugeridas) >= 3; \" (confianza \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 3; get(map(14.decisiones_sugeridas; \"confianza\"); 3); \"\")}}{{if(length(14.decisiones_sugeridas) >= 3; \")\"; \"\")}}{{if(length(14.decisiones_sugeridas) > 3; newline; \"\")}}{{if(length(14.decisiones_sugeridas) >= 4; get(map(14.decisiones_sugeridas; \"accion\"); 4); \"\")}}{{if(length(14.decisiones_sugeridas) >= 4; \" — \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 4; get(map(14.decisiones_sugeridas; \"justificacion\"); 4); \"\")}}{{if(length(14.decisiones_sugeridas) >= 4; \" (confianza \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 4; get(map(14.decisiones_sugeridas; \"confianza\"); 4); \"\")}}{{if(length(14.decisiones_sugeridas) >= 4; \")\"; \"\")}}{{if(length(14.decisiones_sugeridas) > 4; newline; \"\")}}{{if(length(14.decisiones_sugeridas) >= 5; get(map(14.decisiones_sugeridas; \"accion\"); 5); \"\")}}{{if(length(14.decisiones_sugeridas) >= 5; \" — \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 5; get(map(14.decisiones_sugeridas; \"justificacion\"); 5); \"\")}}{{if(length(14.decisiones_sugeridas) >= 5; \" (confianza \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 5; get(map(14.decisiones_sugeridas; \"confianza\"); 5); \"\")}}{{if(length(14.decisiones_sugeridas) >= 5; \")\"; \"\")}}{{if(length(14.decisiones_sugeridas) > 5; newline; \"\")}}{{if(length(14.decisiones_sugeridas) >= 6; get(map(14.decisiones_sugeridas; \"accion\"); 6); \"\")}}{{if(length(14.decisiones_sugeridas) >= 6; \" — \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 6; get(map(14.decisiones_sugeridas; \"justificacion\"); 6); \"\")}}{{if(length(14.decisiones_sugeridas) >= 6; \" (confianza \"; \"\")}}{{if(length(14.decisiones_sugeridas) >= 6; get(map(14.decisiones_sugeridas; \"confianza\"); 6); \"\")}}{{if(length(14.decisiones_sugeridas) >= 6; \")\"; \"\")}}"
+            },
+            {
+              "text": "riesgos_lista",
+              "replaceText": "{{ifempty(join(14.riesgos_o_alertas; newline); \"Sin alertas\")}}"
+            },
+            {
+              "text": "generado_en",
+              "replaceText": "{{1.informe.fecha}} a las {{1.informe.generado_en}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 18,
+      "module": "google-docs:exportADocument",
+      "version": 1,
+      "follows": 17,
+      "label": "Bajar como PDF",
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GOOGLE (Victor's Google connection)"
+        },
+        "mapper": {
+          "destination": "drive",
+          "document": "{{17.id}}",
+          "mimeType": "application/pdf"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "module": "google-docs:exportADocument",
+      "version": 1,
+      "follows": 18,
+      "label": "Bajar como Word",
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GOOGLE (Victor's Google connection)"
+        },
+        "mapper": {
+          "destination": "drive",
+          "document": "{{17.id}}",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "follows": 19,
+      "label": "Correo del informe al dueño",
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "CONEXION_GMAIL (Victor's Gmail connection)"
+        },
+        "mapper": {
+          "to": [
+            "CORREO_DEL_DUENO"
+          ],
+          "bodyType": "rawHtml",
+          "subject": "{{if(1.tipo = \"RESUMEN_PARCIAL\"; \"Resumen parcial hasta las \"; \"Informe del día \")}}{{if(1.tipo = \"RESUMEN_PARCIAL\"; 1.informe.hasta; 1.informe.fecha)}} · El Trigal",
+          "content": "(ver Make: título, versión, total, ventas, panes entregados, resumen ejecutivo y la nota 'Generado por IA')",
+          "attachments": [
+            {
+              "filename": "{{17.name}}.pdf",
+              "data": "{{18.data}}"
+            },
+            {
+              "filename": "{{17.name}}.docx",
+              "data": "{{19.data}}"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

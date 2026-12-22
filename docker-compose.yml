@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    container_name: el-trigal-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eltrigal
+      POSTGRES_PASSWORD: eltrigal
+      POSTGRES_DB: eltrigal
+      TZ: America/La_Paz
+    ports:
+      - "5432:5432"
+    volumes:
+      - el-trigal-db-data:/var/lib/postgresql/data
+
+volumes:
+  el-trigal-db-data:

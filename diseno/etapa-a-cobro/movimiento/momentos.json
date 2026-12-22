@@ -1,0 +1,127 @@
+[
+ {
+  "titulo": "1. Entrar a Vender: las tarjetas suben en cascada",
+  "archivos": [
+   {
+    "archivo": "a-entrada-1.png",
+    "ms": 1
+   },
+   {
+    "archivo": "a-entrada-2.png",
+    "ms": 83
+   },
+   {
+    "archivo": "a-entrada-3.png",
+    "ms": 166
+   },
+   {
+    "archivo": "a-entrada-4.png",
+    "ms": 248
+   },
+   {
+    "archivo": "a-entrada-5.png",
+    "ms": 365
+   }
+  ]
+ },
+ {
+  "titulo": "2. Elegir \"Normal\": el ✓ salta, aparecen los controles, sube la barra de Cobrar y baja el menú",
+  "archivos": [
+   {
+    "archivo": "b-tipo-1.png",
+    "ms": 1
+   },
+   {
+    "archivo": "b-tipo-2.png",
+    "ms": 66
+   },
+   {
+    "archivo": "b-tipo-3.png",
+    "ms": 132
+   },
+   {
+    "archivo": "b-tipo-4.png",
+    "ms": 195
+   },
+   {
+    "archivo": "b-tipo-5.png",
+    "ms": 286
+   }
+  ]
+ },
+ {
+  "titulo": "3. Tocar el atajo 100: el número sube como contador y se actualizan Entregar y Cobrar",
+  "archivos": [
+   {
+    "archivo": "c-cifra-1.png",
+    "ms": 1
+   },
+   {
+    "archivo": "c-cifra-2.png",
+    "ms": 45
+   },
+   {
+    "archivo": "c-cifra-3.png",
+    "ms": 92
+   },
+   {
+    "archivo": "c-cifra-4.png",
+    "ms": 136
+   },
+   {
+    "archivo": "c-cifra-5.png",
+    "ms": 198
+   }
+  ]
+ },
+ {
+  "titulo": "4. Cobrar: el botón late, pasa a oliva y el ✓ se dibuja",
+  "archivos": [
+   {
+    "archivo": "d-cobrar-1.png",
+    "ms": 26
+   },
+   {
+    "archivo": "d-cobrar-2.png",
+    "ms": 100
+   },
+   {
+    "archivo": "d-cobrar-3.png",
+    "ms": 194
+   },
+   {
+    "archivo": "d-cobrar-4.png",
+    "ms": 287
+   },
+   {
+    "archivo": "d-cobrar-5.png",
+    "ms": 419
+   }
+  ]
+ },
+ {
+  "titulo": "5. Monto insuficiente: sacudida corta del mensaje",
+  "archivos": [
+   {
+    "archivo": "e-error-1.png",
+    "ms": 1
+   },
+   {
+    "archivo": "e-error-2.png",
+    "ms": 86
+   },
+   {
+    "archivo": "e-error-3.png",
+    "ms": 171
+   },
+   {
+    "archivo": "e-error-4.png",
+    "ms": 255
+   },
+   {
+    "archivo": "e-error-5.png",
+    "ms": 374
+   }
+  ]
+ }
+]

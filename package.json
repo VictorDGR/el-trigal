@@ -1,0 +1,16 @@
+{
+  "name": "el-trigal",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build -w shared && npm run build -w frontend && npm run build -w backend",
+    "test": "npm run build -w shared && npm test --workspaces",
+    "start": "npm run start:prod -w backend",
+    "produccion": "npm run build && npm run start:prod -w backend -- --produccion",
+    "admin:reset": "npm run admin:reset -w backend"
+  }
+}

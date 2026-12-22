@@ -1,0 +1,155 @@
+/*
+ * Movimiento de la portada (SPEC-010 §6.6). Solo transform y opacity.
+ * Es una página que se visita poco: se permite movimiento expresivo, pero los controles responden al instante.
+ */
+
+/* ── Escena del pan ── */
+.escena-pan {
+  perspective: 900px;
+}
+/* Capa que sigue al cursor: sin curva mientras sigue; resorte suave al soltar */
+.pan-inclina {
+  transform: translate3d(0, calc(var(--elev, 0) * -8px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.escena-pan[data-siguiendo] .pan-inclina {
+  transition: none;
+}
+/* Flotación en reposo: sube y baja 6 px en 4 s */
+.pan-flota {
+  animation: pan-flota 4s ease-in-out infinite;
+}
+@keyframes pan-flota {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.pan-sombra {
+  animation: pan-sombra 4s ease-in-out infinite;
+}
+@keyframes pan-sombra {
+  0%, 100% { transform: scaleX(1); opacity: 0.32; }
+  50% { transform: scaleX(0.9); opacity: 0.22; }
+}
+
+/* Cambio de producto: el pan sale (180 ms) y entra el nuevo con un leve rebote (260 ms) */
+.pan-sale {
+  animation: pan-sale 180ms cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+@keyframes pan-sale {
+  to { opacity: 0; transform: translateY(24px) rotate(-8deg) scale(0.96); }
+}
+.pan-entra {
+  animation: pan-entra 260ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+@keyframes pan-entra {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+}
+
+/* Partículas: cada una deriva entre dos puntos; las capas se mueven un poco con el cursor (paralaje) */
+.capa-particulas {
+  transform: translate3d(calc(var(--px, 0) * var(--prof)), calc(var(--py, 0) * var(--prof)), 0);
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.escena-pan[data-siguiendo] .capa-particulas {
+  transition: none;
+}
+.particula {
+  position: absolute;
+  animation: deriva var(--dur) ease-in-out var(--retraso) infinite alternate;
+}
+@keyframes deriva {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)); }
+}
+
+/* Fuera de pantalla o pestaña oculta: todo en pausa */
+.escena-pan[data-pausado] *,
+.franja[data-pausado] * {
+  animation-play-state: paused !important;
+}
+
+/* Halo dorado que respira muy despacio */
+.halo-pan {
+  animation: halo 6s ease-in-out infinite;
+}
+@keyframes halo {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+/* Subrayado de la palabra destacada: se dibuja una vez */
+.trazo-destacado path {
+  stroke-dasharray: 1;
+  animation: trazo-destacado 700ms 450ms var(--ease-entrada) both;
+}
+@keyframes trazo-destacado {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Barra superior: fondo translúcido al bajar */
+.barra-portal {
+  transition: background-color 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+html:has(.portada) {
+  scroll-behavior: smooth;
+}
+.portada section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+/* ── Movimiento reducido: sin flotación, partículas, inclinación ni trazo; cambio de producto = fundido 150 ms ── */
+@media (prefers-reduced-motion: reduce) {
+  html:has(.portada) {
+    scroll-behavior: auto;
+  }
+  .pan-flota,
+  .pan-sombra,
+  .halo-pan {
+    animation: none;
+  }
+  .capa-particulas,
+  .migas {
+    display: none;
+  }
+  .pan-inclina {
+    transform: none !important;
+    transition: none;
+  }
+  .pan-sale {
+    animation: solo-opacidad-sale 150ms linear forwards;
+  }
+  .pan-entra {
+    animation: solo-opacidad 150ms linear backwards;
+  }
+  .trazo-destacado path {
+    animation: none;
+  }
+}
+@keyframes solo-opacidad-sale {
+  to { opacity: 0; }
+}
+
+/* ── Franja animada (SPEC-010 §6.2, punto 3): bucle continuo, 40 s por vuelta; se detiene al pasar el mouse ── */
+.franja .pista {
+  animation: franja 40s linear infinite;
+}
+.franja:hover .pista {
+  animation-play-state: paused;
+}
+@keyframes franja {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .franja {
+    overflow-x: auto;
+  }
+  .franja .pista {
+    animation: none;
+  }
+  .franja .copia {
+    display: none;
+  }
+}

@@ -1,0 +1,462 @@
+[
+ {
+  "grupo": "1-login",
+  "titulo": "Login: elegir cajero",
+  "ancho": 360,
+  "archivo": "1-login-1-cajeros-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "1-login",
+  "titulo": "Login: PIN con puntos",
+  "ancho": 360,
+  "archivo": "1-login-2-pin-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "1-login",
+  "titulo": "Login: administrador",
+  "ancho": 360,
+  "archivo": "1-login-3-admin-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Abrir caja",
+  "ancho": 360,
+  "archivo": "2-caja-1-abrir-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Mis ventas",
+  "ancho": 360,
+  "archivo": "2-caja-2-mis-ventas-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Mis ventas: solicitar anulación (Modal)",
+  "ancho": 360,
+  "archivo": "2-caja-3-mis-ventas-modal-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Clientes",
+  "ancho": 360,
+  "archivo": "2-caja-4-clientes-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Clientes: nuevo cliente (Modal)",
+  "ancho": 360,
+  "archivo": "2-caja-5-clientes-modal-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Carros",
+  "ancho": 360,
+  "archivo": "2-caja-6-carros-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Cerrar caja: confirmación (Modal)",
+  "ancho": 360,
+  "archivo": "2-caja-7-cerrar-modal-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Inicio",
+  "ancho": 360,
+  "archivo": "3-admin-01-inicio-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Ventas",
+  "ancho": 360,
+  "archivo": "3-admin-02-ventas-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Reportes",
+  "ancho": 360,
+  "archivo": "3-admin-03-reportes-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Anulaciones",
+  "ancho": 360,
+  "archivo": "3-admin-04-anulaciones-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Anulaciones: aprobar (Modal)",
+  "ancho": 360,
+  "archivo": "3-admin-05-anulaciones-modal-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Turnos",
+  "ancho": 360,
+  "archivo": "3-admin-06-turnos-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Carros",
+  "ancho": 360,
+  "archivo": "3-admin-07-carros-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Carros: eliminar (Modal)",
+  "ancho": 360,
+  "archivo": "3-admin-08-carros-modal-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Clientes con detalle",
+  "ancho": 360,
+  "archivo": "3-admin-09-clientes-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Panes",
+  "ancho": 360,
+  "archivo": "3-admin-10-panes-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Cajeros",
+  "ancho": 360,
+  "archivo": "3-admin-11-cajeros-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Cajeros: desactivar (Modal)",
+  "ancho": 360,
+  "archivo": "3-admin-12-cajeros-modal-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Cambiar contraseña",
+  "ancho": 360,
+  "archivo": "3-admin-13-password-360.png",
+  "scroll": "360/360",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "1-login",
+  "titulo": "Login: elegir cajero",
+  "ancho": 1280,
+  "archivo": "1-login-1-cajeros-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "1-login",
+  "titulo": "Login: PIN con puntos",
+  "ancho": 1280,
+  "archivo": "1-login-2-pin-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "1-login",
+  "titulo": "Login: administrador",
+  "ancho": 1280,
+  "archivo": "1-login-3-admin-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Abrir caja",
+  "ancho": 1280,
+  "archivo": "2-caja-1-abrir-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Mis ventas",
+  "ancho": 1280,
+  "archivo": "2-caja-2-mis-ventas-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Mis ventas: solicitar anulación (Modal)",
+  "ancho": 1280,
+  "archivo": "2-caja-3-mis-ventas-modal-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Clientes",
+  "ancho": 1280,
+  "archivo": "2-caja-4-clientes-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Clientes: nuevo cliente (Modal)",
+  "ancho": 1280,
+  "archivo": "2-caja-5-clientes-modal-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Carros",
+  "ancho": 1280,
+  "archivo": "2-caja-6-carros-1280.png",
+  "scroll": "1265/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "2-caja",
+  "titulo": "Cerrar caja: confirmación (Modal)",
+  "ancho": 1280,
+  "archivo": "2-caja-7-cerrar-modal-1280.png",
+  "scroll": "1265/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Inicio",
+  "ancho": 1280,
+  "archivo": "3-admin-01-inicio-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Ventas",
+  "ancho": 1280,
+  "archivo": "3-admin-02-ventas-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Reportes",
+  "ancho": 1280,
+  "archivo": "3-admin-03-reportes-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Anulaciones",
+  "ancho": 1280,
+  "archivo": "3-admin-04-anulaciones-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Anulaciones: aprobar (Modal)",
+  "ancho": 1280,
+  "archivo": "3-admin-05-anulaciones-modal-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Turnos",
+  "ancho": 1280,
+  "archivo": "3-admin-06-turnos-1280.png",
+  "scroll": "1265/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Carros",
+  "ancho": 1280,
+  "archivo": "3-admin-07-carros-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Carros: eliminar (Modal)",
+  "ancho": 1280,
+  "archivo": "3-admin-08-carros-modal-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Clientes con detalle",
+  "ancho": 1280,
+  "archivo": "3-admin-09-clientes-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Panes",
+  "ancho": 1280,
+  "archivo": "3-admin-10-panes-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Cajeros",
+  "ancho": 1280,
+  "archivo": "3-admin-11-cajeros-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Cajeros: desactivar (Modal)",
+  "ancho": 1280,
+  "archivo": "3-admin-12-cajeros-modal-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": true
+ },
+ {
+  "grupo": "3-admin",
+  "titulo": "Cambiar contraseña",
+  "ancho": 1280,
+  "archivo": "3-admin-13-password-1280.png",
+  "scroll": "1280/1280",
+  "menosDe44": [],
+  "fijosFuera": [],
+  "modal": false
+ }
+]

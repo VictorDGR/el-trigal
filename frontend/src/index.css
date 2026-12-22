@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+/*
+ * Design system de El Trigal (SPEC-008).
+ * Nivel 1 — marca: café y dorado (colores del negocio).
+ * Nivel 2 — tokens semánticos: son los ÚNICOS que deben usar las pantallas nuevas o rediseñadas.
+ * (Los tokens de la Fase 1 — crema, cafe, dorado, primario-oscuro/claro — se retiraron en la Etapa B.)
+ */
+@theme {
+  /* Tipografía: Figtree autoalojada (funciona sin internet) */
+  --font-sans: "Figtree Variable", system-ui, "Segoe UI", Roboto, sans-serif;
+  --text-monto: 2.5rem;
+  --text-monto--line-height: 1.1;
+
+  /* ── Semánticos (SPEC-008 §2.1) ── */
+  --color-fondo: oklch(97.5% 0.012 85);
+  --color-superficie: oklch(99.5% 0.004 85);
+  --color-superficie-hundida: oklch(95.5% 0.018 85);
+  --color-borde: oklch(90% 0.025 80);
+  /* Bordes de campos y botones secundarios: ≥ 3:1 contra la superficie (WCAG 1.4.11) */
+  --color-borde-control: oklch(60% 0.05 65);
+  --color-texto: oklch(28% 0.035 55);
+  --color-texto-suave: oklch(48% 0.04 60);
+
+  --color-primario: oklch(45% 0.09 55);
+  --color-primario-hover: oklch(40% 0.085 55);
+  --color-primario-presionado: oklch(35% 0.08 55);
+  --color-sobre-primario: oklch(99% 0.005 85);
+
+  --color-acento: oklch(75% 0.15 80);
+  --color-acento-suave: oklch(95% 0.05 85);
+  --color-sobre-acento: oklch(28% 0.035 55);
+  /* SPEC-010: dorado oscuro para TEXTO sobre crema (4,65:1). El acento queda para fondos y decoración. */
+  --color-acento-texto: oklch(55% 0.12 68);
+
+  /* SPEC-010: colores de las ilustraciones del pan (solo dibujo, nunca texto) */
+  --color-pan-claro: oklch(86% 0.1 80);
+  --color-pan: oklch(74% 0.14 68);
+  --color-pan-tostado: oklch(62% 0.14 55);
+  --color-pan-oscuro: oklch(48% 0.11 48);
+  --color-sesamo: oklch(94% 0.04 90);
+  --color-harina: oklch(99% 0.005 90);
+
+  --color-exito: oklch(48% 0.09 115);
+  --color-exito-suave: oklch(95% 0.04 110);
+  --color-peligro: oklch(50% 0.17 30);
+  --color-peligro-suave: oklch(95.5% 0.03 30);
+  --color-aviso: oklch(52% 0.12 65);
+  --color-aviso-suave: oklch(95% 0.05 80);
+  --color-foco: oklch(62% 0.15 70);
+
+  /*
+   * ── SPEC-008 Etapa C: variante oscura "noche" ──
+   * SOLO para /login y /portal/entrar. No cambia ningún color del resto del sistema.
+   * El vidrio es noche-superficie translúcida: el contraste se prueba contra la versión opaca.
+   */
+  --font-marca: "Cinzel", Georgia, "Times New Roman", serif;
+  --color-noche-fondo: oklch(15% 0.012 60);
+  --color-noche-superficie: oklch(22% 0.016 65);
+  --color-noche-elevada: oklch(29% 0.02 68);
+  --color-noche-borde: oklch(38% 0.03 72);
+  /* Bordes de campos y teclas: ≥ 3:1 contra la superficie */
+  --color-noche-control: oklch(62% 0.06 75);
+  --color-noche-texto: oklch(95% 0.012 85);
+  --color-noche-texto-suave: oklch(77% 0.02 80);
+  --color-oro: oklch(81% 0.14 80);
+  --color-oro-intenso: oklch(73% 0.15 70);
+  --color-sobre-oro: oklch(21% 0.035 55);
+  --color-noche-exito: oklch(80% 0.15 145);
+  --color-noche-aviso: oklch(83% 0.14 80);
+  --color-noche-peligro: oklch(77% 0.14 28);
+  --color-noche-peligro-suave: oklch(27% 0.06 28);
+
+  /* Radios (§2.3) */
+  --radius-ds-sm: 0.5rem;
+  --radius-ds-md: 0.75rem;
+  --radius-ds-lg: 1rem;
+  --radius-ds-xl: 1.5rem;
+
+  /* Sombras cálidas con tinte café (§2.4) */
+  --shadow-ds-sm: 0 1px 2px oklch(28% 0.035 55 / 0.06), 0 1px 3px oklch(28% 0.035 55 / 0.05);
+  --shadow-ds-md: 0 4px 10px oklch(28% 0.035 55 / 0.08), 0 2px 4px oklch(28% 0.035 55 / 0.05);
+  --shadow-ds-lg: 0 -6px 20px oklch(28% 0.035 55 / 0.10), 0 -2px 6px oklch(28% 0.035 55 / 0.06);
+
+  /* Curvas (§4) */
+  --ease-presion: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-entrada: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-mover: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /*
+   * Animaciones (SPEC-008 §4, con el ajuste "más vida" pedido por el responsable).
+   * Todas rápidas (≤ 360 ms) y ninguna hace esperar a la cajera.
+   */
+  /* "backwards": al terminar no queda ningún transform (si quedara, las barras fijas dentro dejarían de fijarse a la pantalla) */
+  --animate-entrar: entrar 240ms var(--ease-entrada) backwards;
+  --animate-aparecer: aparecer 160ms var(--ease-entrada) backwards;
+  --animate-pop: pop 220ms var(--ease-entrada) backwards;
+  --animate-cifra: cifra 140ms var(--ease-entrada) backwards;
+  --animate-subir: subir 240ms var(--ease-mover) both;
+  --animate-sacudir: sacudir 320ms var(--ease-mover);
+  --animate-latido: latido 360ms var(--ease-entrada);
+  --animate-trazo: trazo 300ms 60ms var(--ease-entrada) both;
+  /* Etapa C: paneles del login (más lentos y suaves, se ven una vez) */
+  --animate-panel: panel 520ms var(--ease-entrada) backwards;
+
+  @keyframes entrar {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes cifra {
+    from { opacity: 0; transform: translateY(35%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes subir {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes sacudir {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+  }
+  @keyframes latido {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.03); }
+  }
+  @keyframes trazo {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes panel {
+    from { opacity: 0; transform: translateY(18px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes respirar {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.85; }
+  }
+  @keyframes solo-opacidad {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+}
+
+html,
+body {
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Modal (SPEC-008 §4): fondo que aparece + panel scale(0.96)→1, 200 ms */
+.ds-modal[open] {
+  animation: modal-entrar 200ms var(--ease-entrada);
+}
+.ds-modal[open]::backdrop {
+  animation: solo-opacidad 200ms var(--ease-entrada);
+}
+@keyframes modal-entrar {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ── Etapa C: tema noche (login y entrada de clientes) ── */
+.fondo-noche {
+  background:
+    radial-gradient(55% 45% at 88% 78%, oklch(58% 0.13 68 / 0.32), transparent 70%),
+    radial-gradient(45% 40% at 6% 96%, oklch(52% 0.11 60 / 0.26), transparent 70%),
+    radial-gradient(40% 30% at 18% 6%, oklch(62% 0.1 78 / 0.10), transparent 70%),
+    var(--color-noche-fondo);
+  color: var(--color-noche-texto);
+  color-scheme: dark;
+}
+.vidrio {
+  background: color-mix(in oklch, var(--color-noche-superficie) 74%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid color-mix(in oklch, var(--color-oro) 16%, transparent);
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 24px 60px oklch(0% 0 0 / 0.45);
+}
+/* Brillo dorado que respira (solo opacidad de un halo: no repinta el botón) */
+.brillo-oro {
+  position: relative;
+  isolation: isolate;
+}
+.brillo-oro::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(closest-side, var(--color-oro), transparent);
+  filter: blur(12px);
+  opacity: 0.5;
+  animation: respirar 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.brillo-oro:disabled::after,
+.brillo-oro[aria-disabled="true"]::after {
+  animation: none;
+  opacity: 0;
+}
+
+/* Toques: sin retraso de doble toque ni resaltado azul del navegador */
+button,
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Foco de teclado visible siempre (§2.5) */
+:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* Movimiento reducido: sin desplazamientos ni escalas; colores y opacidad se mantienen (§4) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+  .ds-mueve {
+    transition-property: color, background-color, border-color, opacity !important;
+    transform: none !important;
+  }
+  /* Entradas: solo fundido. Escalas, latidos y sacudidas: nada. */
+  .animate-entrar,
+  .animate-aparecer,
+  .animate-cifra,
+  .animate-panel {
+    animation-name: solo-opacidad !important;
+  }
+  .ds-modal[open] {
+    animation-name: solo-opacidad !important;
+  }
+  .animate-subir,
+  .animate-pop,
+  .animate-latido,
+  .animate-sacudir {
+    animation: none !important;
+  }
+  /* El halo queda fijo (sin respirar) */
+  .brillo-oro::after {
+    animation: none !important;
+  }
+}
