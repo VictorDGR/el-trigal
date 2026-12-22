@@ -106,3 +106,11 @@ Paso a paso con lo que hace él (cuentas de GitHub, Neon, Vercel y cron-job.org;
 - [ ] El portal y las reservas funcionan, y la cajera recibe la notificación.
 - [ ] La PWA se instala en el celular.
 - [ ] Ningún secreto en el repo ni en el chat.
+## Avance (22/12/2026) — prueba previa OK
+- **Supabase** (`us-east-1`): 8 migraciones aplicadas con `DIRECT_URL` (Session pooler); 23 tablas. Base vacía hasta el día del cambio.
+- **Vercel** (equipo Hobby "i am"): proyectos `el-trigal-api` (Root `backend`, NestJS, `iad1`, Node 26.x, Fluid) y `el-trigal` (Root `frontend`, Vite), conectados a `VictorDGR/el-trigal` (rama `main`; cada push despliega).
+- **Variables cargadas en `el-trigal-api` (Production, cifradas):** `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `TAREAS_SECRET`, `MAKE_WEBHOOK_SECRET`, `MAKE_CALLBACK_SECRET`, `NODE_ENV`, `TZ_NEGOCIO`, `TAREAS_LOCALES=false`, `MAKE_ANALISIS_MODO=CALLBACK`, `URL_FRONTEND`. **Faltan a propósito** (día del cambio): `MAKE_WEBHOOK_URL` (así la nube no envía nada a Make antes de tiempo), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ADMIN_EMAILS`.
+- **Ajustes que pidió el despliegue:**
+  1. `backend/vercel.json` sin bloque `functions` (NestJS sin configuración no lo admite) e instalación con `npm ci --include=dev` (con `NODE_ENV=production`, `npm ci` omitía `@nestjs/cli`).
+  2. **PDF:** Vercel arranca Node con `--no-experimental-require-module` y `pdfkit` no puede cargar `fontkit` 3 (solo ESM) ([foro de Vercel](https://community.vercel.com/t/does-serverless-function-supports-require-esm-on-node-22/26471)). `exportar-pdf.ts` usa ahora la versión empaquetada de pdfmake (`build/pdfmake.js` + `vfs_fonts.js`): mismas fuentes Roboto, dentro del código (también resuelve incluir las fuentes en la función).
+- **Prueba previa:** `https://el-trigal.vercel.app` abre (HTTP 200, PWA con `sw.js` sin caché); `/api/salud` → `{"ok":true}` directo y por el reenvío; la API lee Supabase; `/api/tareas/*` sin secreto → 401 y con secreto → 200.
