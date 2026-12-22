@@ -213,6 +213,74 @@ body {
   opacity: 0;
 }
 
+/*
+ * Etapa C: el pan "sale de la pantalla" (entrada de clientes).
+ * Escena en perspectiva con 3 capas: fondo (foto), frente (panes recortados con máscara, adelantados)
+ * y aire (vapor y harina). Solo transform y opacidad; el giro con el cursor lo pone PanSaliendo.tsx.
+ */
+.pan-escena {
+  perspective: 1100px;
+}
+.pan-tarjeta {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg));
+  animation: pan-llegar 1100ms var(--ease-entrada) backwards;
+}
+.pan-flotar {
+  transform-style: preserve-3d;
+  animation: pan-flotar 9s ease-in-out infinite;
+}
+/* En PC manda el cursor: sin flotación automática */
+.pan-escena-interactiva .pan-flotar {
+  animation: none;
+}
+.pan-capa-fondo {
+  transform: translateZ(-30px);
+}
+.pan-capa-frente {
+  transform: translateZ(70px) scale(0.97);
+  -webkit-mask-image: radial-gradient(ellipse 50% 46% at 50% 57%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 46% at 50% 57%, #000 60%, transparent 100%);
+  /* Sale del fondo hacia quien mira, con un pequeño rebote */
+  animation: pan-salir 1400ms cubic-bezier(0.34, 1.4, 0.64, 1) 380ms backwards;
+}
+.pan-capa-aire {
+  transform: translateZ(120px);
+}
+.pan-calor {
+  animation: respirar 5s ease-in-out infinite;
+}
+.pan-vapor {
+  opacity: 0;
+  animation: vapor 7s ease-in-out 1.4s infinite;
+}
+.pan-mota {
+  opacity: 0;
+  animation: mota 9s ease-in-out 1.4s infinite;
+}
+@keyframes pan-llegar {
+  from { opacity: 0; transform: translateZ(-380px) rotateX(16deg); }
+  to { opacity: 1; transform: translateZ(0) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg)); }
+}
+@keyframes pan-salir {
+  from { opacity: 0; transform: translateZ(-30px) scale(1.04); }
+  to { opacity: 1; transform: translateZ(70px) scale(0.97); }
+}
+@keyframes pan-flotar {
+  0%, 100% { transform: rotateX(2.5deg) rotateY(-3.5deg); }
+  50% { transform: rotateX(-2deg) rotateY(3.5deg); }
+}
+@keyframes vapor {
+  0% { transform: translate3d(0, 24px, 0) scale(0.7, 0.8); opacity: 0; }
+  30% { opacity: 0.6; }
+  100% { transform: translate3d(10px, -110px, 0) scale(1.5, 1.3); opacity: 0; }
+}
+@keyframes mota {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translate3d(14px, -70px, 0); opacity: 0; }
+}
+
 /* Toques: sin retraso de doble toque ni resaltado azul del navegador */
 button,
 a {
@@ -256,5 +324,24 @@ a {
   /* El halo queda fijo (sin respirar) */
   .brillo-oro::after {
     animation: none !important;
+  }
+  /* Pan que sale de la pantalla: plano y quieto (solo fundido), sin vapor ni harina */
+  .pan-tarjeta {
+    animation-name: solo-opacidad !important;
+    transform: none !important;
+  }
+  .pan-flotar,
+  .pan-capa-frente,
+  .pan-calor {
+    animation: none !important;
+    transform: none !important;
+  }
+  .pan-capa-frente {
+    animation-name: solo-opacidad !important;
+  }
+  .pan-vapor,
+  .pan-mota {
+    animation: none !important;
+    display: none;
   }
 }

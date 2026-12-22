@@ -5,7 +5,7 @@ import type { SaludApi } from '@el-trigal/shared';
 import { pedir } from '../api/cliente';
 import { BotonGoogle } from '../componentes/BotonGoogle';
 import { Espiga } from '../componentes/Espiga';
-import { SvgGrano, SvgPanHamburguesa, SvgPanNormal } from '../portal/portada/ilustraciones';
+import { PanSaliendo } from './PanSaliendo';
 import { cx } from '../ui/cx';
 import { IconoCandado, IconoReloj } from '../ui/iconos';
 
@@ -126,21 +126,9 @@ export function BarraNoche() {
 }
 
 /** Horno con panes (ilustración propia: sin imágenes de internet). */
+/** Pan recién horneado que "sale de la pantalla" (foto elegida por el responsable, ver PanSaliendo). */
 export function IlustracionHorno({ className = 'h-52' }: { className?: string }) {
-  return (
-    <div aria-hidden="true" className={cx('relative w-full overflow-hidden rounded-ds-xl border border-oro/15 bg-linear-to-b from-noche-elevada/60 to-noche-fondo', className)}>
-      {/* Boca del horno: resplandor ámbar */}
-      <div className="absolute inset-x-6 top-4 h-[46%] rounded-ds-lg border border-noche-borde/70 bg-[radial-gradient(70%_80%_at_50%_100%,oklch(62%_0.15_60/0.55),transparent_70%)]" />
-      <div className="absolute inset-x-6 top-[30%] h-px bg-noche-borde/70" />
-      {/* Mesa */}
-      <div className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-pan-oscuro/60 to-transparent" />
-      <SvgPanNormal className="absolute bottom-5 left-[6%] w-[34%] drop-shadow-[0_8px_10px_oklch(0%_0_0/0.5)]" />
-      <SvgPanHamburguesa className="absolute bottom-3 left-[38%] w-[28%] drop-shadow-[0_8px_10px_oklch(0%_0_0/0.5)]" />
-      <SvgPanNormal className="absolute right-[4%] bottom-6 w-[30%] -scale-x-100 drop-shadow-[0_8px_10px_oklch(0%_0_0/0.5)]" />
-      <SvgGrano className="absolute right-[30%] bottom-2 w-5 rotate-12 opacity-80" />
-      <SvgGrano className="absolute bottom-3 left-[30%] w-4 -rotate-12 opacity-70" />
-    </div>
-  );
+  return <PanSaliendo className={className} />;
 }
 
 /**
